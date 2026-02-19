@@ -1,0 +1,275 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Панель управления - Суши-бар Сакура</title>
+    <link rel="stylesheet" href="css/admin.css">
+    <!-- Add Socket.io client library -->
+    <script src="https://cdn.socket.io/4.7.2/socket.io.min.js"></script>
+    <style>
+        /* Add real-time notification styles */
+        @keyframes slideIn {
+            from {
+                transform: translateX(100%);
+                opacity: 0;
+            }
+            to {
+                transform: translateX(0);
+                opacity: 1;
+            }
+        }
+        
+        @keyframes pulse {
+            0% { transform: scale(1); }
+            50% { transform: scale(1.05); }
+            100% { transform: scale(1); }
+        }
+        
+        .connection-status {
+            display: inline-block;
+            margin-left: 1rem;
+            padding: 0.25rem 0.5rem;
+            border-radius: 4px;
+            font-size: 0.8rem;
+            font-weight: normal;
+        }
+        
+        .realtime-badge {
+            background: #ff6b35;
+            color: white;
+            padding: 0.2rem 0.5rem;
+            border-radius: 12px;
+            font-size: 0.7rem;
+            margin-left: 0.5rem;
+            animation: pulse 2s infinite;
+        }
+        
+        .new-order-indicator {
+            position: absolute;
+            top: -5px;
+            right: -5px;
+            background: #ff4444;
+            color: white;
+            border-radius: 50%;
+            width: 20px;
+            height: 20px;
+            font-size: 0.7rem;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            animation: pulse 1s infinite;
+        }
+        
+        .stats-card.realtime {
+            position: relative;
+            border-left: 4px solid #ff6b35;
+        }
+    </style>
+</head>
+<body>
+    <!-- Authentication check -->
+    <script>
+        const token = localStorage.getItem('adminToken');
+        if (!token) {
+            window.location.href = 'login.html';
+        }
+        
+        fetch('http://localhost:3000/api/admin/verify', {
+            headers: {
+                'Authorization': 'Bearer ' + token
+            }
+        })
+        .then(response => {
+            if (!response.ok) {
+                localStorage.removeItem('adminToken');
+                localStorage.removeItem('adminUser');
+                window.location.href = 'login.html';
+            }
+        })
+        .catch(error => {
+            console.error('Token verification failed:', error);
+            localStorage.removeItem('adminToken');
+            localStorage.removeItem('adminUser');
+            window.location.href = 'login.html';
+        });
+    </script>
+
+    <!-- Admin Header -->
+    <div class="admin-header">
+        <div>
+            <h1>🍣 Суши-бар Сакура - Панель управления</h1>
+            <div id="connection-status" class="connection-status">
+                🔴 Подключение...
+            </div>
+        </div>
+        <div class="admin-nav">
+            <span style="color: white; margin-right: 1rem;" id="admin-welcome">
+                Добро пожаловать, Администратор
+            </span>
+            <button onclick="showSection('dashboard')" class="active" id="dashboard-btn">
+                Дашборд
+            </button>
+            <button onclick="showSection('orders')" id="orders-btn">
+                Заказы
+            </button>
+            <button onclick="showSection('reservations')">Бронирования</button>
+            <button onclick="showSection('menu')">Меню</button>
+            <button onclick="logout()" style="background: #d32f2f;">Выйти</button>
+        </div>
+    </div>
+    
+    <!-- Dashboard Layout -->
+    <div class="dashboard">
+        <!-- Sidebar -->
+        <div class="sidebar">
+            <ul class="sidebar-menu">
+                <li>
+                    <button onclick="showSection('dashboard')" class="active" id="sidebar-dashboard">
+                        📊 Дашборд
+                    </button>
+                </li>
+                <li>
+                    <button onclick="showSection('orders')" id="sidebar-orders">
+                        📦 Заказы
+                    </button>
+                </li>
+                <li><button onclick="showSection('reservations')">📅 Бронирования</button></li>
+                <li><button onclick="showSection('menu')">🍣 Управление меню</button></li>
+                <li><button onclick="showSection('analytics')">📈 Аналитика</button></li>
+            </ul>
+            
+            <!-- Real-time Info Panel -->
+            <div style="margin-top: 2rem; padding: 1rem; background: #f8f9fa; border-radius: 8px;">
+                <h4 style="margin-bottom: 0.5rem; color: #1a237e;">⚡ Режим реального времени</h4>
+                <div style="font-size: 0.8rem; color: #666;">
+                    <div>• Мгновенные уведомления</div>
+                    <div>• Живые обновления</div>
+                    <div>• Онлайн-статус</div>
+                </div>
+            </div>
+        </div>
+        
+        <!-- Main Content -->
+        <div class="main-content">
+            <!-- Dashboard Section -->
+            <div id="dashboard-section" class="section active">
+                <div style="display: flex; justify-content: between; align-items: center; margin-bottom: 1rem;">
+                    <h2>Обзор дашборда</h2>
+                    <div style="display: flex; gap: 1rem; align-items: center;">
+                        <span id="last-update" style="font-size: 0.9rem; color: #666;">
+                            Обновлено: сейчас
+                        </span>
+                        <button class="btn btn-primary" onclick="loadDashboardData()" style="padding: 0.5rem 1rem;">
+                            Обновить
+                        </button>
+                    </div>
+                </div>
+                
+                <div class="stats-grid">
+                    <div class="stat-card realtime" id="today-orders-card">
+                        <div class="stat-number" id="today-orders">0</div>
+                        <div class="stat-label">Заказов сегодня</div>
+                    </div>
+                    <div class="stat-card">
+                        <div class="stat-number" id="total-revenue">0 ₽</div>
+                        <div class="stat-label">Выручка сегодня</div>
+                    </div>
+                    <div class="stat-card realtime" id="pending-orders-card">
+                        <div class="stat-number" id="pending-orders">0</div>
+                        <div class="stat-label">Ожидающие заказы</div>
+                    </div>
+                    <div class="stat-card">
+                        <div class="stat-number" id="today-reservations">0</div>
+                        <div class="stat-label">Бронирования сегодня</div>
+                    </div>
+                </div>
+                
+                <div style="display: flex; justify-content: between; align-items: center; margin: 2rem 0 1rem 0;">
+                    <h3>Последние заказы</h3>
+                    <span class="realtime-badge">LIVE</span>
+                </div>
+                <div id="recent-orders" class="orders-table">
+                    <div class="loading">Загрузка последних заказов...</div>
+                </div>
+            </div>
+            
+            <!-- Orders Section -->
+            <div id="orders-section" class="section">
+                <div style="display: flex; justify-content: between; align-items: center; margin-bottom: 1rem;">
+                    <h2>Управление заказами</h2>
+                    <div style="display: flex; gap: 1rem; align-items: center;">
+                        <span class="realtime-badge">LIVE</span>
+                        <button class="btn btn-primary" onclick="loadAllOrders()" style="padding: 0.5rem 1rem;">
+                            Обновить
+                        </button>
+                    </div>
+                </div>
+                <div id="all-orders" class="orders-table">
+                    <div class="table-header">
+                        <div>ID</div>
+                        <div>Клиент</div>
+                        <div>Сумма</div>
+                        <div>Статус</div>
+                        <div>Время</div>
+                        <div>Действия</div>
+                    </div>
+                    <div class="loading">Загрузка заказов...</div>
+                </div>
+            </div>
+            
+            <!-- Reservations Section -->
+            <div id="reservations-section" class="section">
+                <h2>Управление бронированиями</h2>
+                <div id="all-reservations" class="orders-table">
+                    <div class="table-header">
+                        <div>ID</div>
+                        <div>Клиент</div>
+                        <div>Дата</div>
+                        <div>Время</div>
+                        <div>Гости</div>
+                        <div>Статус</div>
+                    </div>
+                    <div class="loading">Загрузка бронирований...</div>
+                </div>
+            </div>
+            
+            <!-- Menu Management Section -->
+            <div id="menu-section" class="section">
+                <h2>Управление меню</h2>
+                <div style="margin-bottom: 1rem;">
+                    <button class="btn btn-primary" onclick="loadMenuItems()">Обновить меню</button>
+                </div>
+                <div id="menu-management">
+                    <div class="loading">Загрузка позиций меню...</div>
+                </div>
+            </div>
+            
+            <!-- Analytics Section -->
+            <div id="analytics-section" class="section">
+                <h2>Аналитика продаж</h2>
+                <div class="stats-grid">
+                    <div class="stat-card">
+                        <div class="stat-number" id="total-orders">0</div>
+                        <div class="stat-label">Всего заказов</div>
+                    </div>
+                    <div class="stat-card">
+                        <div class="stat-number" id="total-sales">0 ₽</div>
+                        <div class="stat-label">Общая выручка</div>
+                    </div>
+                    <div class="stat-card">
+                        <div class="stat-number" id="avg-order">0 ₽</div>
+                        <div class="stat-label">Средний чек</div>
+                    </div>
+                </div>
+                <div id="analytics-content">
+                    <p>Расширенные функции аналитики скоро будут доступны...</p>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Load JavaScript -->
+    <script src="js/admin.js"></script>
+</body>
+</html>

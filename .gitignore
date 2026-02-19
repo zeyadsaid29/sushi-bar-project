@@ -1,2 +1,23 @@
+# Dependencies
 node_modules/
+package-lock.json
+
+# Database
+*.sqlite
+*.sqlite3
+
+# Environment files
 .env
+.env.local
+
+# OS files
+.DS_Store
+Thumbs.db
+
+# Logs
+*.log
+npm-debug.log*
+
+# IDE
+.vscode/
+.idea/

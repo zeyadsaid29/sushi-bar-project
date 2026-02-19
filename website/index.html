@@ -1,0 +1,254 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>🍣 Суши-бар Сакура | Искусство японской кухни</title>
+    
+    <!-- Premium Google Fonts -->
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600&family=Noto+Sans+JP:wght@300;400;500&display=swap" rel="stylesheet">
+    
+    <!-- CSS -->
+    <link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+    <!-- Premium Fixed Navigation -->
+    <nav class="main-nav" id="main-nav">
+        <div class="logo">🍣 САКУРА</div>
+        <div class="nav-links">
+            <button class="nav-link active" onclick="showSection('menu')">Меню</button>
+            <button class="nav-link" onclick="showSection('reservations')">Бронирование</button>
+            <button class="nav-link" onclick="showSection('about')">О нас</button>
+            <button class="nav-link" onclick="showSection('contacts')">Контакты</button>
+            <button class="cart-btn" onclick="toggleCart()">
+                Корзина <span class="cart-count" id="cart-count">0</span>
+            </button>
+        </div>
+    </nav>
+
+    <!-- Luxury Hero Section -->
+    <!-- Luxury Hero Section with Category Navigation -->
+<header class="hero-header">
+    <div class="hero-content">
+        <h1>СУШИ-БАР САКУРА</h1>
+        <p class="hero-tagline">Настоящие японские суши и роллы с доставкой</p>
+        
+        <!-- Quick Category Navigation -->
+        <div class="quick-categories">
+            <button class="quick-cat-btn" onclick="loadMenu('sets')">
+                <span class="quick-cat-icon">🍱</span>
+                <span class="quick-cat-text">Сеты</span>
+            </button>
+            <button class="quick-cat-btn" onclick="loadMenu('hot-rolls')">
+                <span class="quick-cat-icon">🔥</span>
+                <span class="quick-cat-text">Горячие роллы</span>
+            </button>
+            <button class="quick-cat-btn" onclick="loadMenu('cold-rolls')">
+                <span class="quick-cat-icon">❄️</span>
+                <span class="quick-cat-text">Холодные роллы</span>
+            </button>
+            <button class="quick-cat-btn" onclick="loadMenu('baked-rolls')">
+                <span class="quick-cat-icon">🧀</span>
+                <span class="quick-cat-text">Запечённые</span>
+            </button>
+            <button class="quick-cat-btn" onclick="loadMenu('lunch')">
+                <span class="quick-cat-icon">🍽️</span>
+                <span class="quick-cat-text">Ланч</span>
+            </button>
+            <button class="quick-cat-btn" onclick="loadMenu('desserts')">
+                <span class="quick-cat-icon">🍰</span>
+                <span class="quick-cat-text">Десерты</span>
+            </button>
+            <button class="quick-cat-btn" onclick="loadMenu('drinks')">
+                <span class="quick-cat-icon">🥤</span>
+                <span class="quick-cat-text">Напитки</span>
+            </button>
+        </div>
+
+        <div class="hero-cta">
+            <button class="cta-btn primary" onclick="loadMenu('sets')">Популярные сеты</button>
+            <button class="cta-btn" onclick="showSection('reservations')">Забронировать стол</button>
+        </div>
+
+        <div class="hero-features">
+            <div class="feature-item">
+                <div class="feature-icon">🚀</div>
+                <div class="feature-title">Быстрая доставка</div>
+                <div class="feature-desc">30 минут или заказ бесплатно</div>
+            </div>
+            <div class="feature-item">
+                <div class="feature-icon">🎌</div>
+                <div class="feature-title">Японские шеф-повара</div>
+                <div class="feature-desc">Аутентичные рецепты</div>
+            </div>
+            <div class="feature-item">
+                <div class="feature-icon">⭐</div>
+                <div class="feature-title">Свежие продукты</div>
+                <div class="feature-desc">Ежедневная доставка</div>
+            </div>
+        </div>
+    </div>
+</header>
+
+    <!-- Main Content -->
+    <div class="container">
+        <!-- Menu Section -->
+        <section id="menu-section" class="menu-section">
+            <div class="section-header">
+                <h2 class="section-title">НАШЕ МЕНЮ</h2>
+                <p class="section-subtitle">Каждое блюдо — это произведение искусства, созданное с вниманием к деталям и уважением к традициям</p>
+            </div>
+            
+            <!-- Premium Category Filters -->
+            <div class="categories" id="categories">
+                <button class="category-btn active" onclick="loadMenu()">
+                    Все позиции
+                </button>
+                <!-- Categories will be loaded dynamically -->
+            </div>
+
+            <!-- Luxury Menu Grid -->
+            <div id="menu-items" class="menu-grid">
+                <div class="loading">Загружаем меню...</div>
+            </div>
+        </section>
+
+        <!-- Reservations Section -->
+        <section id="reservations-section" class="menu-section hidden">
+            <div class="section-header">
+                <h2 class="section-title">БРОНИРОВАНИЕ СТОЛИКА</h2>
+                <p class="section-subtitle">Ощутите атмосферу настоящей Японии в нашем уютном зале с традиционным интерьером</p>
+            </div>
+            
+            <form id="reservation-form" class="checkout-form">
+                <div class="form-group">
+                    <label>Ваше Имя</label>
+                    <input type="text" id="reservation-name" placeholder="Как к вам обращаться?" required>
+                </div>
+                <div class="form-group">
+                    <label>Номер Телефона</label>
+                    <input type="tel" id="reservation-phone" placeholder="+7 (XXX) XXX-XX-XX" required>
+                </div>
+                <div class="form-group">
+                    <label>Дата посещения</label>
+                    <input type="date" id="reservation-date" required>
+                </div>
+                <div class="form-group">
+                    <label>Время</label>
+                    <input type="time" id="reservation-time" required>
+                </div>
+                <div class="form-group">
+                    <label>Количество Гостей</label>
+                    <input type="number" id="reservation-guests" min="1" max="20" placeholder="Сколько человек?" required>
+                </div>
+                <button type="submit" class="checkout-btn">Забронировать Столик</button>
+            </form>
+        </section>
+
+        <!-- Checkout Section -->
+        <section id="checkout-section" class="menu-section hidden">
+            <div class="section-header">
+                <h2 class="section-title">ОФОРМЛЕНИЕ ЗАКАЗА</h2>
+            </div>
+            
+            <div class="checkout-form">
+                <div class="order-summary" id="checkout-summary">
+                    <h3 style="margin-bottom: 1rem;">Ваш заказ</h3>
+                    <!-- Order summary will be inserted here -->
+                </div>
+                
+                <form id="checkout-form">
+                    <div class="form-group">
+                        <label>Ваше Имя</label>
+                        <input type="text" id="customer-name" placeholder="Ваше полное имя" required>
+                    </div>
+                    <div class="form-group">
+                        <label>Номер Телефона</label>
+                        <input type="tel" id="customer-phone" placeholder="+7 (XXX) XXX-XX-XX" required>
+                    </div>
+                    <div class="form-group">
+                        <label>Адрес Доставки</label>
+                        <input type="text" id="customer-address" placeholder="Улица, дом, квартира" required>
+                    </div>
+                    <div class="form-group">
+                        <label>Особые Пожелания</label>
+                        <input type="text" id="special-instructions" placeholder="Пожелания к заказу, аллергии и т.д.">
+                    </div>
+                    <button type="submit" class="checkout-btn">Оформить Заказ</button>
+                </form>
+            </div>
+        </section>
+
+        <!-- About Section -->
+        <section id="about-section" class="menu-section hidden">
+            <div class="section-header">
+                <h2 class="section-title">О НАС</h2>
+                <p class="section-subtitle">Более 15 лет мы создаем настоящие японские деликатесы с любовью к традициям</p>
+            </div>
+            <!-- Add your about content here -->
+        </section>
+
+        <!-- Contacts Section -->
+        <section id="contacts-section" class="menu-section hidden">
+            <div class="section-header">
+                <h2 class="section-title">КОНТАКТЫ</h2>
+                <p class="section-subtitle">Мы всегда рады видеть вас в нашем ресторане</p>
+            </div>
+            <!-- Add your contacts content here -->
+        </section>
+    </div>
+
+    <!-- Premium Cart Sidebar -->
+    <div class="cart-overlay" id="cart-overlay" onclick="toggleCart()"></div>
+    
+    <div class="cart-sidebar" id="cart">
+        <div class="cart-header">
+            <h3>Ваш заказ</h3>
+            <button class="close-cart" onclick="toggleCart()">×</button>
+        </div>
+        
+        <div class="cart-items" id="cart-items">
+            <!-- Cart items will be inserted here -->
+        </div>
+        
+        <div class="cart-footer">
+            <div class="cart-total" id="cart-total">Итого: 0 ₽</div>
+            <button class="checkout-btn" onclick="startCheckout()">
+                Перейти к оформлению
+            </button>
+        </div>
+    </div>
+
+    <!-- Luxury Footer -->
+    <footer style="background: var(--primary-dark); color: white; padding: 4rem 2rem; text-align: center;">
+        <div style="max-width: 1200px; margin: 0 auto;">
+            <h3 style="margin-bottom: 1rem; font-weight: 300; letter-spacing: 2px;">🍣 СУШИ-БАР САКУРА</h3>
+            <p style="opacity: 0.8; margin-bottom: 2rem; font-weight: 300;">
+                Искусство японской кухни в каждом блюде<br>
+                Работаем с 11:00 до 23:00 ежедневно
+            </p>
+            <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(250px, 1fr)); gap: 2rem; margin-bottom: 3rem;">
+                <div>
+                    <strong style="display: block; margin-bottom: 0.5rem; color: var(--primary-gold);">Телефон</strong>
+                    +7 (XXX) XXX-XX-XX
+                </div>
+                <div>
+                    <strong style="display: block; margin-bottom: 0.5rem; color: var(--primary-gold);">Адрес</strong>
+                    г. Москва, ул. Примерная, 123
+                </div>
+                <div>
+                    <strong style="display: block; margin-bottom: 0.5px; color: var(--primary-gold);">Время работы</strong>
+                    11:00 - 23:00
+                </div>
+            </div>
+            <div style="border-top: 1px solid rgba(255,255,255,0.1); padding-top: 2rem; opacity: 0.6;">
+                &copy; 2024 Суши-бар Сакура. Все права защищены.
+            </div>
+        </div>
+    </footer>
+
+    <!-- JavaScript Files -->
+    <script src="js/api.js"></script>
+    <script src="js/main.js"></script>
+</body>
+</html>
